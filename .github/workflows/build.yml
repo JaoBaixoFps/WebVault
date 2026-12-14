@@ -1,1 +1,52 @@
+name: Build WebVault EXE
 
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências e Playwright Chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: 0
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium
+
+      - name: Compilar WebVault.exe com PyInstaller
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: 0
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name "WebVault" `
+            --add-data "ui;ui" `
+            --collect-all playwright `
+            main.py
+
+      - name: Enviar executável para Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WebVault-Windows
+          path: dist/WebVault.exe
+
+      - name: Publicar na Release (se for tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/WebVault.exe
