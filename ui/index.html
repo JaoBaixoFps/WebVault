@@ -1,1 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebVault</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-mark">W</div>
+          <span>WebVault</span>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-item active" onclick="switchView('capture', this)">Página inicial</button>
+          <button class="nav-item" onclick="switchView('history', this)">Capturas salvas</button>
+          <button class="nav-item" onclick="openCapturesFolder()">Abrir pasta</button>
+        </nav>
+      </div>
+      <button id="sideStartBtn" class="btn-primary-pill" onclick="startCapture()">Extrair Site</button>
+    </aside>
 
+    <main class="feed">
+      <div class="tabs-header">
+        <button class="tab-btn active" onclick="switchView('capture', this)">Captura ao vivo</button>
+        <button class="tab-btn" onclick="switchView('history', this)">Arquivos salvos</button>
+      </div>
+
+      <section id="view-capture" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="composer">
+          <input id="urlInput" class="url-input" type="text" placeholder="Cole a URL do site ou jogo (ex: wasmarcade.com)..." />
+          <div class="composer-footer">
+            <div class="options-row">
+              <label title="Tempo extra pro WebAssembly e emuladores carregarem">
+                Espera (s):
+                <input id="waitInput" type="number" value="25" min="5" max="180" />
+              </label>
+              <label>
+                <input id="deepCrawlInput" type="checkbox" checked />
+                Varrer subpáginas
+              </label>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="stopBtn" class="btn-danger-pill hidden" onclick="stopCapture()">Parar</button>
+              <button id="mainStartBtn" class="btn-primary-pill" style="width:auto; padding:9px 20px;" onclick="startCapture()">Extrair</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="logStream" class="stream">
+          <div class="stream-item">
+            <span>Pronto para analisar e extrair recursos completos (HTML, JS, CSS, WASM e assets).</span>
+            <span class="tag-muted">v1.0</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-history" class="stream hidden"></section>
+    </main>
+
+    <aside class="right-panel">
+      <div class="card">
+        <h3>Status do Motor</h3>
+        <div class="stat-row">
+          <span class="stat-label">Estado</span>
+          <span id="statStatus" class="stat-val">Pronto</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Arquivos totais</span>
+          <span id="statFiles" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Módulos WASM</span>
+          <span id="statWasm" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Scripts JS</span>
+          <span id="statScripts" class="stat-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Tamanho baixado</span>
+          <span id="statSize" class="stat-val">0 MB</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Rodar Offline</h3>
+        <p style="color: var(--text-muted); font-size: 13px; line-height: 1.45; margin-bottom: 12px;">
+          Inicia um servidor local na última captura para rodar jogos WebAssembly sem bloqueio de CORS.
+        </p>
+        <button id="playOfflineBtn" class="btn-outline-pill" style="width:100%;" disabled onclick="launchLastOffline()">
+          Abrir última captura
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
