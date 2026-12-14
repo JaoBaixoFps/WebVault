@@ -1,1 +1,5 @@
-
+pywebview
+playwright
+beautifulsoup4
+requests
+pyinstaller
